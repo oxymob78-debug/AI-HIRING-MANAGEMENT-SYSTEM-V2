@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Job Opening - HR Admin</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f8fafc; padding: 40px; color: #334155; }
+        .form-container { background: white; padding: 40px; width: 650px; margin: auto; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        input, select { width: 100%; padding: 10px; margin: 6px 0 16px 0; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+        
+        /* MS Word Style Rich Text Editor */
+        .editor-container { border: 1px solid #cbd5e1; border-radius: 6px; margin: 6px 0 16px 0; background: white; overflow: visible; position: relative; }
+        .toolbar { display: flex; align-items: center; gap: 8px; background: #f1f5f9; padding: 8px; border-bottom: 1px solid #cbd5e1; border-radius: 6px 6px 0 0; }
+        .toolbar button, .toolbar select { background: white; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 4px; font-weight: 600; cursor: pointer; font-size: 13px; color: #334155; }
+        .toolbar button:hover, .toolbar select:hover { background: #e2e8f0; }
+        
+        .color-picker-wrapper { position: relative; display: inline-block; }
+        .color-dropdown-btn { background: white; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 13px; color: #334155; }
+        .color-palette { display: none; position: absolute; top: 100%; left: 0; background: white; border: 1px solid #cbd5e1; box-shadow: 0 4px 12px rgba(0,0,0,0.15); padding: 8px; border-radius: 6px; z-index: 100; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 120px; margin-top: 4px; }
+        .palette-color { width: 22px; height: 22px; border-radius: 4px; cursor: pointer; border: 1px solid rgba(0,0,0,0.1); }
+        .palette-color:hover { transform: scale(1.15); }
+
+        .rich-editor { min-height: 160px; max-height: 250px; overflow-y: auto; padding: 12px; outline: none; font-size: 14px; line-height: 1.6; }
+
+        button.submit-btn { background: #0284c7; color: white; border: none; padding: 12px 20px; width: 100%; border-radius: 6px; font-size: 16px; cursor: pointer; font-weight: 600; }
+        button.submit-btn:hover { background: #0369a1; }
+        a { color: #0284c7; text-decoration: none; font-size: 14px; font-weight: 500; }
+    </style>
+    <script>
+        let savedRange = null;
+        function saveSelection() {
+            let sel = window.getSelection();
+            let editor = document.getElementById('editor');
+            if (sel.rangeCount > 0) {
+                let range = sel.getRangeAt(0);
+                if (editor.contains(range.commonAncestorContainer)) { savedRange = range; }
+            }
+        }
+        function restoreSelection() {
+            let editor = document.getElementById('editor');
+            editor.focus();
+            if (savedRange) {
+                let sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(savedRange);
+            }
+        }
+        function formatText(command, value = null) {
+            restoreSelection();
+            document.execCommand(command, false, value);
+            saveSelection();
+        }
+        function toggleColorPalette(event) {
+            event.preventDefault();
+            saveSelection();
+            let palette = document.getElementById('colorPalette');
+            palette.style.display = palette.style.display === 'grid' ? 'none' : 'grid';
+        }
+        function formatColor(color) {
+            restoreSelection();
+            document.execCommand('foreColor', false, color);
+            document.getElementById('colorPalette').style.display = 'none';
+            saveSelection();
+        }
+        window.addEventListener('click', function(e) {
+            if (!e.target.closest('.color-picker-wrapper')) {
+                let palette = document.getElementById('colorPalette');
+                if (palette) palette.style.display = 'none';
+            }
+        });
+        function prepareSubmit() {
+            let content = document.getElementById('editor').innerHTML;
+            document.getElementById('hiddenDescription').value = content;
+            return true;
+        }
+    </script>
+</head>
+<body>
+    <div class="form-container">
+        <a href="/admin/dashboard">← Back to HR Dashboard</a>
+        <h2 style="color: #0f172a; margin-top: 15px;">Edit Job Opening</h2>
+        
+        <form method="POST" onsubmit="return prepareSubmit()">
+            <label style="font-weight: 600; font-size: 13px;">Job Title:</label>
+            <input type="text" name="title" value="{{ job.title }}" required>
+
+            <label style="font-weight: 600; font-size: 13px;">Department / Category:</label>
+            <select name="category">
+                <option value="Engineering & IT" {% if job.category == 'Engineering & IT' %}selected{% endif %}>Engineering & IT</option>
+                <option value="Marketing & Sales" {% if job.category == 'Marketing & Sales' %}selected{% endif %}>Marketing & Sales</option>
+                <option value="Human Resources" {% if job.category == 'Human Resources' %}selected{% endif %}>Human Resources</option>
+                <option value="Finance & Operations" {% if job.category == 'Finance & Operations' %}selected{% endif %}>Finance & Operations</option>
+            </select>
+
+            <label style="font-weight: 600; font-size: 13px;">Job Type (Work Preference):</label>
+            <select name="job_type">
+                <option value="Full-Time" {% if job.job_type == 'Full-Time' %}selected{% endif %}>Full-Time</option>
+                <option value="Part-Time" {% if job.job_type == 'Part-Time' %}selected{% endif %}>Part-Time</option>
+                <option value="Remote" {% if job.job_type == 'Remote' %}selected{% endif %}>Remote</option>
+                <option value="Contract-Based" {% if job.job_type == 'Contract-Based' %}selected{% endif %}>Contract-Based</option>
+            </select>
+
+            <label style="font-weight: 600; font-size: 13px;">Job Description & Required Skills:</label>
+            
+            <!-- MS Word Style Editor Box -->
+            <div class="editor-container">
+                <div class="toolbar">
+                    <select onchange="formatText('fontName', this.value)">
+                        <option value="Calibri">Calibri</option>
+                        <option value="Arial">Arial</option>
+                        <option value="Times New Roman">Times New Roman</option>
+                        <option value="Georgia">Georgia</option>
+                        <option value="Courier New">Courier New</option>
+                    </select>
+                    <button type="button" onmousedown="event.preventDefault(); formatText('bold')" title="Bold"><b>B</b></button>
+                    <button type="button" onmousedown="event.preventDefault(); formatText('italic')" title="Italic"><i>I</i></button>
+                    <button type="button" onmousedown="event.preventDefault(); formatText('underline')" title="Underline"><u>U</u></button>
+                    <span style="border-left: 1px solid #cbd5e1; height: 16px; margin: 0 2px;"></span>
+                    <div class="color-picker-wrapper">
+                        <button type="button" class="color-dropdown-btn" onmousedown="event.preventDefault(); toggleColorPalette(event)" title="Text Color">A ▼</button>
+                        <div id="colorPalette" class="color-palette" onmousedown="event.preventDefault()">
+                            <div class="palette-color" style="background: #0f172a;" onclick="formatColor('#0f172a')" title="Black"></div>
+                            <div class="palette-color" style="background: #64748b;" onclick="formatColor('#64748b')" title="Gray"></div>
+                            <div class="palette-color" style="background: #dc2626;" onclick="formatColor('#dc2626')" title="Red"></div>
+                            <div class="palette-color" style="background: #ea580c;" onclick="formatColor('#ea580c')" title="Orange"></div>
+                            <div class="palette-color" style="background: #ca8a04;" onclick="formatColor('#ca8a04')" title="Yellow"></div>
+                            <div class="palette-color" style="background: #16a34a;" onclick="formatColor('#16a34a')" title="Green"></div>
+                            <div class="palette-color" style="background: #2563eb;" onclick="formatColor('#2563eb')" title="Blue"></div>
+                            <div class="palette-color" style="background: #9333ea;" onclick="formatColor('#9333ea')" title="Purple"></div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Editable Visual Area pre-loaded with job description -->
+                <div id="editor" class="rich-editor" contenteditable="true" onkeyup="saveSelection()" onmouseup="saveSelection()" onfocus="saveSelection()">{{ job.description | safe }}</div>
+            </div>
+            <!-- Hidden input that securely passes clean HTML to Flask -->
+            <input type="hidden" name="description" id="hiddenDescription">
+
+            <label style="font-weight: 600; font-size: 13px;">Minimum Qualification:</label>
+            <input type="text" name="min_qual" value="{{ job.min_qual }}" required>
+
+            <label style="font-weight: 600; font-size: 13px;">Required Experience (Years):</label>
+            <input type="text" name="min_exp" value="{{ job.min_exp }}" required>
+
+            <button type="submit" class="submit-btn">Update Job Opening</button>
+        </form>
+    </div>
+</body>
+</html>

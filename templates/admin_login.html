@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HR Admin Login - Recruitment SaaS</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f172a; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .login-box { background: white; padding: 40px; width: 360px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        h2 { color: #0f172a; margin-top: 0; text-align: center; }
+        input { width: 100%; padding: 11px; margin: 8px 0 16px 0; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+        button { background: #0284c7; color: white; border: none; padding: 11px; width: 100%; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        button:hover { background: #0369a1; }
+        .error { color: #ef4444; font-size: 13px; text-align: center; margin-bottom: 10px; }
+        .back { text-align: center; margin-top: 20px; font-size: 13px; }
+        .back a { color: #64748b; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h2>HR Admin Portal</h2>
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        <form method="POST">
+            <label style="font-size: 13px; font-weight: 600;">Username</label>
+            <input type="text" name="username" placeholder="admin" required>
+            
+            <label style="font-size: 13px; font-weight: 600;">Password</label>
+            <input type="password" name="password" placeholder="hr123" required>
+            
+            <button type="submit">Login to HR Dashboard</button>
+        </form>
+        <div class="back">
+            <a href="/">← Return to Company Career Site</a>
+        </div>
+    </div>
+</body>
+</html>

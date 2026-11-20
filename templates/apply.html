@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Apply for {{ job.title }}</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f8fafc; padding: 40px; color: #334155; }
+        .form-container { background: white; padding: 40px; width: 600px; margin: auto; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        input, textarea { width: 100%; padding: 10px; margin: 6px 0 16px 0; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+        .job-type-badge { background: #e0f2fe; color: #0369a1; padding: 6px 14px; border-radius: 6px; font-weight: bold; display: inline-block; margin: 8px 0 16px 0; font-size: 14px; }
+        button { background: #10b981; color: white; border: none; padding: 12px 20px; width: 100%; border-radius: 6px; font-size: 16px; cursor: pointer; font-weight: 600; }
+        button:hover { background: #059669; }
+        a { color: #0284c7; text-decoration: none; font-size: 14px; font-weight: 500; }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <a href="/dashboard">← Back to Dashboard</a>
+        <h2 style="color: #0f172a; margin-top: 15px;">Application: {{ job.title }}</h2>
+        <div style="color: #64748b; font-size: 14px; line-height: 1.5; background: #f8fafc; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0;">
+            {{ job.description | safe }}
+        </div>
+        
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        
+        <form method="POST" enctype="multipart/form-data">
+            <label style="font-weight: 600; font-size: 13px;">Upload Resume / CV (PDF or DOCX):</label>
+            <input type="file" name="cv" accept=".pdf,.docx" required>
+
+            <label style="font-weight: 600; font-size: 13px;">1. Summarize your relevant work experience for this post:</label>
+            <textarea name="experience_answer" rows="3" required placeholder="Mention your core skills and past projects..."></textarea>
+
+            <label style="font-weight: 600; font-size: 13px;">2. Why do you want this job/post?</label>
+            <textarea name="why_join" rows="3" required placeholder="Briefly state your motivation..."></textarea>
+
+            <label style="font-weight: 600; font-size: 13px;">3. Expected Salary if hired:</label>
+            <input type="text" name="expected_salary" required placeholder="e.g. 120,000 PKR">
+
+            <label style="font-weight: 600; font-size: 13px; display: block;">Job Type (Assigned by HR):</label>
+            <div class="job-type-badge">{{ job.job_type }}</div>
+
+            <button type="submit">Submit Application & Run AI Screen</button>
+        </form>
+    </div>
+</body>
+</html>

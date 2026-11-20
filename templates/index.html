@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Careers & Opportunities - TechCorp Solutions</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f8fafc; margin: 0; color: #334155; scroll-behavior: smooth; }
+        nav { display: flex; justify-content: space-between; align-items: center; background: #ffffff; padding: 15px 50px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 1000; }
+        .logo { font-size: 20px; font-weight: bold; color: #0f172a; }
+        .nav-links { display: flex; gap: 30px; align-items: center; }
+        .nav-links a { text-decoration: none; color: #64748b; font-weight: 500; font-size: 15px; cursor: pointer; }
+        .nav-links a:hover { color: #0284c7; }
+        .auth-btn { background: #2563eb; color: #ffffff !important; padding: 10px 22px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 2px 4px rgba(37,99,235,0.2); }
+        .auth-btn:hover { background: #1d4ed8; }
+
+        .hero { text-align: center; padding: 90px 20px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; }
+        .hero h1 { font-size: 42px; margin-bottom: 15px; }
+        .hero p { font-size: 18px; color: #94a3b8; max-width: 600px; margin: 0 auto 30px auto; }
+        
+        .container { max-width: 1100px; margin: 50px auto; padding: 0 20px; }
+        .section-title { text-align: center; font-size: 28px; margin-bottom: 40px; color: #0f172a; }
+        .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; margin-bottom: 60px; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .card h3 { color: #0284c7; margin-top: 0; }
+        .card p { color: #64748b; font-size: 14px; line-height: 1.6; }
+
+        .job-card { background: white; padding: 25px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); border-left: 4px solid #0284c7; }
+        .job-header { display: flex; justify-content: space-between; align-items: center; }
+        .job-info h4 { margin: 8px 0 5px 0; font-size: 18px; color: #0f172a; }
+        .job-desc-preview { color: #64748b; font-size: 14px; line-height: 1.5; margin-top: 10px; }
+        .job-full-desc { display: none; margin-top: 10px; color: #334155; font-size: 14px; line-height: 1.6; background: #f8fafc; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0; }
+        
+        .toggle-desc-btn { background: none; border: none; color: #0284c7; font-weight: 600; cursor: pointer; padding: 0; font-size: 13px; margin-top: 8px; display: inline-block; }
+        .apply-link { background: #0284c7; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 14px; cursor: pointer; display: inline-block; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 2000; }
+        .modal-content { background: white; padding: 35px; width: 380px; border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); position: relative; }
+        .close-btn { position: absolute; top: 15px; right: 20px; font-size: 20px; cursor: pointer; color: #94a3b8; }
+        .modal input { width: 100%; padding: 10px; margin: 8px 0 15px 0; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+        .modal button { width: 100%; padding: 11px; background: #0284c7; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .tab-switch { text-align: center; margin-bottom: 20px; font-size: 14px; color: #64748b; cursor: pointer; }
+        .tab-switch span { color: #0284c7; font-weight: 600; }
+        .error-box { color: #dc2626; font-size: 13px; background: #fee2e2; border: 1px solid #fecaca; padding: 10px; border-radius: 6px; margin-bottom: 15px; text-align: center; }
+
+        footer { text-align: center; padding: 40px; color: #94a3b8; font-size: 13px; border-top: 1px solid #e2e8f0; margin-top: 80px; }
+    </style>
+    <script>
+        function openModal(tab) { document.getElementById('authModal').style.display = 'flex'; switchAuthTab(tab); }
+        function closeModal() { document.getElementById('authModal').style.display = 'none'; }
+        function switchAuthTab(tab) {
+            document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+            document.getElementById('signupForm').style.display = tab === 'signup' ? 'block' : 'none';
+            document.getElementById('modalTitle').innerText = tab === 'login' ? 'Candidate Login' : 'Create Account';
+        }
+        function toggleJobDetails(id) {
+            let fullDesc = document.getElementById('desc-' + id);
+            let btn = document.getElementById('btn-desc-' + id);
+            if (fullDesc.style.display === 'block') {
+                fullDesc.style.display = 'none';
+                btn.innerText = '▼ View Full Job Description';
+            } else {
+                fullDesc.style.display = 'block';
+                btn.innerText = '▲ Hide Description';
+            }
+        }
+    </script>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">🏢 TechCorp Careers</div>
+        <div class="nav-links">
+            <a href="#about">About Us</a>
+            <a href="#culture">Life & Culture</a>
+            <a href="#openings">Open Positions</a>
+            <a class="auth-btn" onclick="openModal('login')">Applicant Login / Signup</a>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <h1>Build the Future With Us</h1>
+        <p>Join a world-class team solving complex challenges. Explore our open roles and track your progress in real-time.</p>
+        <a href="#openings" style="background: white; color: #0f172a; padding: 12px 30px; border-radius: 6px; text-decoration: none; font-weight: bold; display: inline-block;">View Open Roles</a>
+    </div>
+
+    <div class="container">
+        <h2 id="about" class="section-title">Why Work at TechCorp?</h2>
+        <div class="cards-grid" id="culture">
+            <div class="card">
+                <h3>🚀 Innovation First</h3>
+                <p>Empowering teams to experiment with cutting-edge AI and cloud frameworks.</p>
+            </div>
+            <div class="card">
+                <h3>💡 Growth & Learning</h3>
+                <p>Continuous learning with dedicated mentorship and rapid career promotion tracks.</p>
+            </div>
+            <div class="card">
+                <h3>⚖️ Work-Life Balance</h3>
+                <p>Flexible hybrid/remote working arrangements and supportive team culture.</p>
+            </div>
+        </div>
+
+        <h2 id="openings" class="section-title">Current Openings</h2>
+        {% if jobs %}
+            {% for job in jobs %}
+            <div class="job-card">
+                <div class="job-header">
+                    <div>
+                        <span style="background: #e0f2fe; color: #0369a1; padding: 3px 8px; font-size: 11px; border-radius: 4px; font-weight: bold;">{{ job.category }}</span>
+                        <span style="background: #f1f5f9; color: #475569; padding: 3px 8px; font-size: 11px; border-radius: 4px; font-weight: bold; margin-left: 5px;">{{ job.job_type }}</span>
+                        <h4 style="margin-top: 8px;">{{ job.title }}</h4>
+                    </div>
+                    <div>
+                        <a class="apply-link" onclick="openModal('login')">Apply Now</a>
+                    </div>
+                </div>
+                
+                <div class="job-desc-preview">
+                    Click below to view full requirements, responsibilities, and benefits.
+                </div>
+                
+                <button type="button" id="btn-desc-{{ job.id }}" class="toggle-desc-btn" onclick="toggleJobDetails('{{ job.id }}')">▼ View Full Job Description</button>
+                
+                <div id="desc-{{ job.id }}" class="job-full-desc">
+                    {{ job.description | safe }}
+                    <div style="margin-top: 15px; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 8px;">
+                        <b>Experience:</b> {{ job.min_exp }} Years | <b>Qualification:</b> {{ job.min_qual }}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div style="text-align: center; padding: 40px; background: white; border-radius: 8px; color: #64748b;">
+                <p>No active openings at the moment. Please check back soon!</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Modal -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h3 id="modalTitle" style="margin-top: 0; color: #0f172a;">Candidate Login</h3>
+            
+            <form id="loginForm" action="/login" method="POST">
+                {% if login_error %}<div class="error-box">{{ login_error }}</div>{% endif %}
+                <label style="font-size: 13px; font-weight: 600;">Email Address</label>
+                <input type="email" name="email" required placeholder="name@example.com">
+                <label style="font-size: 13px; font-weight: 600;">Password</label>
+                <input type="password" name="password" required placeholder="••••••••">
+                <button type="submit">Sign In</button>
+                <p class="tab-switch" onclick="switchAuthTab('signup')" style="margin-top: 15px;">Don't have an account? <span>Sign Up</span></p>
+            </form>
+
+            <form id="signupForm" action="/signup" method="POST" style="display: none;">
+                {% if signup_error %}<div class="error-box">{{ signup_error }}</div>{% endif %}
+                <label style="font-size: 13px; font-weight: 600;">Full Name</label>
+                <input type="text" name="name" required placeholder="John Doe">
+                <label style="font-size: 13px; font-weight: 600;">Email Address</label>
+                <input type="email" name="email" required placeholder="name@example.com">
+                <label style="font-size: 13px; font-weight: 600;">Phone Number</label>
+                <input type="text" name="phone" required placeholder="+92 300 1234567">
+                <label style="font-size: 13px; font-weight: 600;">Create Password</label>
+                <input type="password" name="password" required placeholder="••••••••">
+                <button type="submit" style="background: #10b981;">Create Account & Dashboard</button>
+                <p class="tab-switch" onclick="switchAuthTab('login')" style="margin-top: 15px;">Already have an account? <span>Login</span></p>
+            </form>
+        </div>
+    </div>
+
+    {% if show_modal %}
+    <script>window.addEventListener('DOMContentLoaded', () => { openModal('{{ show_modal }}'); });</script>
+    {% endif %}
+
+    <footer>
+        <p>&copy; 2026 TechCorp Solutions. Powered by AI Recruitment SaaS Platform.</p>
+        <p style="margin-top: 10px;"><a href="/admin/login" style="color: #94a3b8; font-size: 12px; text-decoration: none;">🔒 HR Admin Portal Login</a></p>
+    </footer>
+
+</body>
+</html>
