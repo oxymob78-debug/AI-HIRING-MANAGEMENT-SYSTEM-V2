@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ company.name }} — HR Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="theme-hr">
+  <nav class="navbar">
+    <span class="brand"><span class="brand-dot"></span> {{ company.name }} &mdash; HR Portal</span>
+    <div class="nav-links">
+      <span class="badge badge-green">{{ company.storage_mode }}</span>
+      <span style="font-size:0.9rem;">{{ session.get('full_name') }}</span>
+      <a href="/logout" class="btn btn-outline btn-sm">Logout</a>
+    </div>
+  </nav>
+
+  <div class="container animate-in" style="padding-top:28px;">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+
+    <div class="grid-3">
+      <div class="card stat-card">
+        <h4>Active Roles</h4>
+        <div class="num">{{ jobs|length }}</div>
+      </div>
+      <div class="card stat-card">
+        <h4>Company Applicants</h4>
+        <div class="num">{{ applications|length }}</div>
+      </div>
+      <div class="card stat-card">
+        <h4>Workspace Tenant</h4>
+        <div class="num" style="font-size:1.25rem;padding-top:8px;">{{ company.name }}</div>
+      </div>
+    </div>
+
+    <!-- 1. Post New Job -->
+    <div class="card">
+      <h3 style="margin-bottom:14px;">Post a New Opening for {{ company.name }}</h3>
+      <form method="POST" action="/dashboard">
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Job Title</label>
+            <input type="text" name="title" placeholder="e.g. Senior Python Engineer" required>
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <input type="text" name="category" value="Engineering">
+          </div>
+          <div class="form-group">
+            <label>Job Type</label>
+            <input type="text" name="job_type" value="Full-Time">
+          </div>
+          <div class="form-group">
+            <label>Location</label>
+            <input type="text" name="location" value="Remote">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Job Requirements &amp; Skills</label>
+          <textarea name="requirements_text" rows="3" placeholder="e.g. Python, Flask, SQL, REST APIs" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Publish Job Opening</button>
+      </form>
+    </div>
+
+    <!-- 2. Posted Jobs Management (Edit / Delete / Track Record) -->
+    <div class="card">
+      <h3 style="margin-bottom:10px;">Posted Jobs &amp; Track Record ({{ jobs|length }})</h3>
+      <div class="table-wrap">
+        <table>
+          <tr>
+            <th>Job Title</th>
+            <th>Category &amp; Type</th>
+            <th>Location</th>
+            <th>Applicants</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+          {% for j in jobs %}
+          <tr>
+            <td><strong>{{ j.title }}</strong></td>
+            <td>{{ j.category }} &bull; {{ j.job_type }}</td>
+            <td>{{ j.location }}</td>
+            <td><span class="badge badge-blue">{{ j.applications|length }} Applied</span></td>
+            <td>
+              {% if j.is_open %}
+                <span class="badge badge-green">Open</span>
+              {% else %}
+                <span class="badge badge-warn">Closed</span>
+              {% endif %}
+            </td>
+            <td style="display:flex;gap:8px;align-items:center;">
+              <a href="/jobs/{{ j.id }}/edit" class="btn btn-outline btn-sm">Edit</a>
+              <form method="POST" action="/jobs/{{ j.id }}/delete" style="margin:0;">
+                <button type="submit" class="btn btn-outline btn-sm" style="color:#991b1b;border-color:#fecaca;">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" style="text-align:center;color:#64748b;">No jobs posted by {{ company.name }} yet.</td></tr>
+          {% endfor %}
+        </table>
+      </div>
+    </div>
+
+    <!-- 3. Candidate Track Record -->
+    <div class="card">
+      <h3 style="margin-bottom:10px;">Applicants for {{ company.name }} Only</h3>
+      <div class="table-wrap">
+        <table>
+          <tr>
+            <th>Candidate</th>
+            <th>Role Applied</th>
+            <th>Phone &amp; WhatsApp</th>
+            <th>Qualification &amp; Exp</th>
+            <th>AI Score</th>
+            <th>Storage</th>
+            <th>Status</th>
+          </tr>
+          {% for a in applications %}
+          <tr>
+            <td><strong>{{ a.full_name }}</strong><br><span style="color:#64748b;font-size:0.84rem;">{{ a.email }}</span></td>
+            <td>{{ a.job.title }}</td>
+            <td>{{ a.phone }}<br><span style="color:#0d9488;font-size:0.84rem;">WA: {{ a.whatsapp }}</span></td>
+            <td>{{ a.qualification }} ({{ a.experience_years }})</td>
+            <td><span class="badge badge-blue">{{ a.match_score }}%</span></td>
+            <td style="font-size:0.8rem;color:#64748b;">{{ a.cv_stored_location }}</td>
+            <td>
+              <form method="POST" action="/applications/{{ a.id }}/status" style="display:flex;gap:6px;align-items:center;margin:0;">
+                <select name="status" style="padding:6px 8px;font-size:0.82rem;">
+                  {% for s in ['Submitted', 'Shortlisted', 'Interview', 'Rejected'] %}
+                    <option value="{{ s }}" {% if a.status == s %}selected{% endif %}>{{ s }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm">Save</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" style="text-align:center;color:#64748b;">No applicants for {{ company.name }} yet.</td></tr>
+          {% endfor %}
+        </table>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

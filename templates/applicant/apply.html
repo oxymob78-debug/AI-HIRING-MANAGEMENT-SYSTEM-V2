@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apply for {{ job.title }} — {{ job.company.name if job.company else 'Hiring Portal' }}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      margin: 0;
+      padding: 24px 16px;
+    }
+    .apply-wrap {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .apply-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    .job-header {
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+    }
+    .job-header h1 {
+      margin: 0 0 8px 0;
+      font-size: 1.65rem;
+      color: #0f172a;
+    }
+    .job-meta {
+      color: #475569;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+    .job-req {
+      background: #f8fafc;
+      border-left: 4px solid #2563eb;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      color: #334155;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .field-group {
+      margin-bottom: 16px;
+    }
+    .field-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: #1e293b;
+    }
+    .field-group input,
+    .field-group textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+      color: #0f172a;
+    }
+    .field-group input:focus,
+    .field-group textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+    .btn-submit {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 11px 22px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-submit:hover {
+      background: #1d4ed8;
+    }
+    .back-link {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.92rem;
+    }
+    .back-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body class="theme-applicant">
+  <div class="apply-wrap">
+    <div class="apply-card">
+      <div class="job-header">
+        <h1>Apply for {{ job.title }}</h1>
+        <div class="job-meta">
+          <strong>Company:</strong> {{ job.company.name if job.company else 'Company' }} |
+          <strong>Location:</strong> {{ job.location }} ({{ job.job_type }})
+        </div>
+        <div class="job-req">
+          <strong>Job Requirements:</strong> {{ job.requirements_text }}
+        </div>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+          <div class="alert alert-{{ cat }}" style="margin-bottom:16px;padding:10px 14px;border-radius:8px;background:#fef2f2;color:#991b1b;border:1px solid #fecaca;">
+            {{ msg }}
+          </div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="POST" enctype="multipart/form-data">
+        <div class="form-grid">
+          <div class="field-group">
+            <label>Full Name *</label>
+            <input type="text" name="full_name" value="{{ user.full_name if user else '' }}" required>
+          </div>
+          <div class="field-group">
+            <label>Email Address *</label>
+            <input type="email" name="email" value="{{ user.email if user else '' }}" required>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field-group">
+            <label>Contact Phone Number *</label>
+            <input type="text" name="phone" placeholder="+92 300 1234567" required>
+          </div>
+          <div class="field-group">
+            <label>WhatsApp Number (leave blank if same as phone)</label>
+            <input type="text" name="whatsapp" placeholder="+92 300 1234567">
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field-group">
+            <label>Highest Qualification *</label>
+            <input type="text" name="qualification" placeholder="e.g. BS Information Technology" required>
+          </div>
+          <div class="field-group">
+            <label>Total Experience *</label>
+            <input type="text" name="experience_years" placeholder="e.g. Fresh Graduate / 2 Years" required>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>About Yourself &amp; Why You Fit This Role *</label>
+          <textarea name="cover_note" rows="4" placeholder="Briefly describe your background, key skills, and motivation..." required></textarea>
+        </div>
+
+        <div class="field-group">
+          <label>Upload CV / Resume (.pdf or .docx) *</label>
+          <input type="file" name="cv_file" accept=".pdf,.docx" required>
+        </div>
+
+        <div class="actions-row">
+          <button type="submit" class="btn-submit">Submit Application</button>
+          <a href="/dashboard" class="back-link">Back to My Dashboard</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

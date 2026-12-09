@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Super Admin Dashboard — Platform Owner</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="theme-owner">
+  <nav class="navbar">
+    <span class="brand"><span class="brand-dot"></span> AI Talent SaaS &mdash; Super Admin</span>
+    <div class="nav-links">
+      <span class="badge badge-blue">Platform Owner</span>
+      <span style="font-size:0.9rem;">{{ session.get('full_name') }}</span>
+      <a href="/logout" class="btn btn-outline btn-sm">Logout</a>
+    </div>
+  </nav>
+
+  <div class="container animate-in" style="padding-top:28px;">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+
+    <div class="grid-3">
+      <div class="card stat-card">
+        <h4>Registered Companies</h4>
+        <div class="num">{{ companies|length }}</div>
+      </div>
+      <div class="card stat-card">
+        <h4>Portal Architecture</h4>
+        <div class="num" style="font-size:1.2rem;padding-top:8px;">Multi-Tenant Isolated</div>
+      </div>
+      <div class="card stat-card">
+        <h4>Owner Console</h4>
+        <div class="num" style="font-size:1.2rem;padding-top:8px;">Port 5002 Active</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:6px;">Onboard New Company &amp; HR Account</h2>
+      <p style="color:#64748b;font-size:0.9rem;margin-bottom:20px;">Configure tenant details, storage isolation mode, and dedicated HR credentials.</p>
+
+      <form method="POST">
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Company Name</label>
+            <input type="text" name="company_name" placeholder="e.g. Horizon AI" required>
+          </div>
+          <div class="form-group">
+            <label>Company Slug (URL identifier)</label>
+            <input type="text" name="slug" placeholder="e.g. horizon-ai" required>
+          </div>
+          <div class="form-group">
+            <label>Industry</label>
+            <input type="text" name="industry" placeholder="e.g. Artificial Intelligence">
+          </div>
+          <div class="form-group">
+            <label>Company Website</label>
+            <input type="url" name="website" placeholder="https://company.com">
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label>Storage Mode</label>
+            <select name="storage_mode">
+              <option value="demo_local">Demo Local Storage (My System)</option>
+              <option value="client_byod">Client BYOD (Client DB &amp; Bucket)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Client Database URI (if BYOD)</label>
+            <input type="text" name="client_db_uri" placeholder="postgresql://user:pass@host:5432/db">
+          </div>
+          <div class="form-group">
+            <label>Client CV Storage Bucket/Path (if BYOD)</label>
+            <input type="text" name="client_storage_info" placeholder="s3://client-bucket/cvs/">
+          </div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid #e2e8f0;margin:22px 0;">
+
+        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:14px;">Assign HR Admin Account for This Company</h3>
+        <div class="grid-3">
+          <div class="form-group">
+            <label>HR Full Name</label>
+            <input type="text" name="hr_name" placeholder="e.g. Sara Khan" required>
+          </div>
+          <div class="form-group">
+            <label>HR Login Email</label>
+            <input type="email" name="hr_email" placeholder="hr@horizonai.com" required>
+          </div>
+          <div class="form-group">
+            <label>HR Password</label>
+            <input type="password" name="hr_password" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Create Company &amp; HR Account</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:1.25rem;font-weight:800;margin-bottom:12px;">Registered Companies (Isolated Dashboards)</h2>
+      <div class="table-wrap">
+        <table>
+          <tr>
+            <th>Company</th>
+            <th>Slug</th>
+            <th>Storage Mode</th>
+            <th>Client DB / Storage</th>
+            <th>HR Portal URL</th>
+          </tr>
+          {% for c in companies %}
+          <tr>
+            <td><strong>{{ c.name }}</strong></td>
+            <td><span class="badge badge-blue">{{ c.slug }}</span></td>
+            <td><span class="badge badge-green">{{ c.storage_mode }}</span></td>
+            <td style="font-size:0.85rem;color:#475569;">
+              {% if c.storage_mode == 'client_byod' %}
+                {{ c.client_db_uri or 'Client DB' }} / {{ c.client_storage_info or 'Client Bucket' }}
+              {% else %}
+                Local Demo Disk / uploads/{{ c.slug }}
+              {% endif %}
+            </td>
+            <td style="font-size:0.85rem;color:#64748b;">/hr/{{ c.slug }}/dashboard</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" style="text-align:center;color:#64748b;">No companies registered yet.</td></tr>
+          {% endfor %}
+        </table>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
