@@ -19,9 +19,14 @@ init_db(app)
 
 @app.route("/")
 def home():
-    companies = Company.query.filter_by(is_active=True).all()
-    jobs = Job.query.filter_by(is_open=True).all()
-    return render_template("home.html", companies=companies, jobs=jobs)
+    return render_template("home.html", company=None, companies=[], jobs=[])
+
+
+@app.route("/careers/<slug>")
+def company_careers(slug):
+    company = Company.query.filter_by(slug=slug, is_active=True).first_or_404()
+    jobs = Job.query.filter_by(company_id=company.id, is_open=True).all()
+    return render_template("home.html", company=company, companies=[company], jobs=jobs)
 
 
 @app.route("/signup", methods=["GET", "POST"])

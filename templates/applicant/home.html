@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Careers Portal — Explore Open Roles</title>
+  <title>{{ company.name ~ " — Careers" if company else "AI Hiring Management System" }}</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body class="theme-applicant">
   <nav class="navbar">
-    <a href="/" class="brand"><span class="brand-dot"></span> AI Talent Careers</a>
+    <a href="/" class="brand"><span class="brand-dot"></span> {{ company.name if company else "AI Hiring Management System" }}</a>
     <div class="nav-links">
       {% if session.get('role') == 'applicant' %}
         <span style="font-size:0.9rem;color:#475569;">Hi, <strong>{{ session.get('full_name') }}</strong></span>
@@ -22,7 +22,7 @@
 
   <section class="hero animate-in">
     <h1>Find Your Next Career Opportunity</h1>
-    <p>Browse verified openings across partner companies and apply in minutes with instant AI resume matching.</p>
+    <p>Browse verified openings across partner companies and apply in minutes with instant AI CV & resume matching.</p>
   </section>
 
   <div class="container animate-in">

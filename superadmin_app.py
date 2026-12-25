@@ -93,6 +93,26 @@ def logout():
     session.clear()
     return redirect(url_for("login"))
 
+@app.route("/delete-company/<int:company_id>", methods=["POST"])
+def delete_company(company_id):
+    company = Company.query.get_or_404(company_id)
+
+    # Remove child records first if your models don't have cascade="all, delete-orphan"
+    jobs = Job.query.filter_by(company_id=company.id).all()
+    job_ids = [j.id for j in jobs]
+    if job_ids:
+        Application.query.filter(Application.job_id.in_(job_ids)).delete(synchronize_session=False)
+        Job.query.filter(Job.id.in_(job_ids)).delete(synchronize_session=False)
+
+    # If your User/HR model links to companies via company_id, clean those up too
+    if hasattr(User, "company_id"):
+        User.query.filter_by(company_id=company.id).delete(synchronize_session=False)
+
+    db.session.delete(company)
+    db.session.commit()
+    flash(f"Removed {company.name}.", "success")
+    return redirect(url_for("dashboard"))
+
 
 if __name__ == "__main__":
     app.run(port=5002, debug=True)
