@@ -103,30 +103,42 @@
       <h2 style="font-size:1.25rem;font-weight:800;margin-bottom:12px;">Registered Companies (Isolated Dashboards)</h2>
       <div class="table-wrap">
         <table>
-          <tr>
-            <th>Company</th>
-            <th>Slug</th>
-            <th>Storage Mode</th>
-            <th>Client DB / Storage</th>
-            <th>HR Portal URL</th>
-          </tr>
-          {% for c in companies %}
-          <tr>
-            <td><strong>{{ c.name }}</strong></td>
-            <td><span class="badge badge-blue">{{ c.slug }}</span></td>
-            <td><span class="badge badge-green">{{ c.storage_mode }}</span></td>
-            <td style="font-size:0.85rem;color:#475569;">
-              {% if c.storage_mode == 'client_byod' %}
-                {{ c.client_db_uri or 'Client DB' }} / {{ c.client_storage_info or 'Client Bucket' }}
-              {% else %}
-                Local Demo Disk / uploads/{{ c.slug }}
-              {% endif %}
-            </td>
-            <td style="font-size:0.85rem;color:#64748b;">/hr/{{ c.slug }}/dashboard</td>
-          </tr>
-          {% else %}
-          <tr><td colspan="5" style="text-align:center;color:#64748b;">No companies registered yet.</td></tr>
-          {% endfor %}
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th>Slug</th>
+              <th>Storage Mode</th>
+              <th>Client DB / Storage</th>
+              <th>HR Portal URL</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in companies %}
+            <tr>
+              <td><strong>{{ c.name }}</strong></td>
+              <td><span class="badge badge-blue">{{ c.slug }}</span></td>
+              <td><span class="badge badge-green">{{ c.storage_mode }}</span></td>
+              <td style="font-size:0.85rem;color:#475569;">
+                {% if c.storage_mode == 'client_byod' %}
+                  {{ c.client_db_uri or 'Client DB' }} / {{ c.client_storage_info or 'Client Bucket' }}
+                {% else %}
+                  Local Demo Disk / uploads/{{ c.slug }}
+                {% endif %}
+              </td>
+              <td style="font-size:0.85rem;color:#64748b;">/hr/{{ c.slug }}/dashboard</td>
+              <td style="white-space:nowrap;">
+                <a href="/careers/{{ c.slug }}" target="_blank" class="btn btn-outline btn-sm">Applicant Link</a>
+                <form action="/delete-company/{{ c.id }}" method="POST" style="display:inline;"
+                      onsubmit="return confirm('Remove {{ c.name }} and its associated records?');">
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="text-align:center;color:#64748b;">No companies registered yet.</td></tr>
+            {% endfor %}
+          </tbody>
         </table>
       </div>
     </div>
