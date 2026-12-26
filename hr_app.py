@@ -70,12 +70,12 @@ def dashboard():
     company = get_current_hr_company()
     if not company:
         session.clear()
-        return redirect(url_for("login"))
+        return redirect("login")
 
     if request.method == "POST":
         title = request.form.get("title", "").strip()
         category = request.form.get("category", "General").strip()
-        job_type = request.form.get("job_type", "Full-Time").strip()
+        job_type = request.form.get("job_type", "Full-Type").strip()
         location = request.form.get("location", "Remote").strip()
         requirements_text = request.form.get("requirements_text", "").strip()
 
@@ -91,7 +91,7 @@ def dashboard():
             db.session.add(new_job)
             db.session.commit()
             flash(f"Job '{title}' published to {company.name}.", "success")
-            return redirect(url_for("dashboard"))
+            return redirect("dashboard")
 
         flash("Job title and requirements are required.", "danger")
 
