@@ -21,11 +21,14 @@ init_db(app)
 def home():
     return render_template("home.html", company=None, companies=[], jobs=[])
 
-
 @app.route("/careers/<slug>")
 def company_careers(slug):
     company = Company.query.filter_by(slug=slug, is_active=True).first_or_404()
-    jobs = Job.query.filter_by(company_id=company.id, is_open=True).all()
+    jobs = (
+        Job.query.filter_by(company_id=company.id, is_open=True)
+        .order_by(Job.created_at.desc())
+        .all()
+    )
     return render_template("home.html", company=company, companies=[company], jobs=jobs)
 
 
