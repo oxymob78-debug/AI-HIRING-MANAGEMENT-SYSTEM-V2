@@ -82,12 +82,6 @@ def dashboard():
         return redirect(url_for("login"))
 
     user = User.query.get(session["user_id"])
-    jobs = (
-        Job.query.filter(Job.is_open.is_not(False))
-        .order_by(Job.created_at.desc())
-        .all()
-    )
-    companies = Company.query.all()
     if user and hasattr(Application, "applicant_id"):
         applications = (
             Application.query.filter_by(applicant_id=user.id)
@@ -96,6 +90,21 @@ def dashboard():
         )
     else:
         applications = []
+
+    applied_job_ids = [a.job_id for a in applications if getattr(a, "job_id", None)]
+    jobs = (
+        Job.query.filter(Job.id.in_(applied_job_ids))
+        .order_by(Job.created_at.desc())
+        .all()
+        if applied_job_ids
+        else []
+    )
+    applied_company_ids = list({j.company_id for j in jobs if getattr(j, "company_id", None)})
+    companies = (
+        Company.query.filter(Company.id.in_(applied_company_ids)).all()
+        if applied_company_ids
+        else []
+    )
 
     return render_template(
         "dashboard.html",
