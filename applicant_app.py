@@ -24,6 +24,7 @@ def home():
 @app.route("/careers/<slug>")
 def company_careers(slug):
     company = Company.query.filter_by(slug=slug, is_active=True).first_or_404()
+    session["active_company_slug"] = company.slug
     jobs = (
         Job.query.filter_by(company_id=company.id, is_open=True)
         .order_by(Job.created_at.desc())
@@ -92,19 +93,40 @@ def dashboard():
         applications = []
 
     applied_job_ids = [a.job_id for a in applications if getattr(a, "job_id", None)]
-    jobs = (
-        Job.query.filter(Job.id.in_(applied_job_ids))
-        .order_by(Job.created_at.desc())
-        .all()
-        if applied_job_ids
-        else []
+
+    # Keep tenant isolation: show open jobs ONLY for the company portal they entered from
+    active_slug = session.get("active_company_slug")
+    active_company = (
+        Company.query.filter_by(slug=active_slug, is_active=True).first()
+        if active_slug
+        else None
     )
-    applied_company_ids = list({j.company_id for j in jobs if getattr(j, "company_id", None)})
-    companies = (
-        Company.query.filter(Company.id.in_(applied_company_ids)).all()
-        if applied_company_ids
-        else []
-    )
+
+    if active_company:
+        jobs = (
+            Job.query.filter(
+                Job.company_id == active_company.id,
+                Job.is_open.is_not(False),
+            )
+            .order_by(Job.created_at.desc())
+            .all()
+        )
+        companies = [active_company]
+    elif applied_job_ids:
+        jobs = (
+            Job.query.filter(Job.id.in_(applied_job_ids))
+            .order_by(Job.created_at.desc())
+            .all()
+        )
+        applied_company_ids = list({j.company_id for j in jobs if getattr(j, "company_id", None)})
+        companies = (
+            Company.query.filter(Company.id.in_(applied_company_ids)).all()
+            if applied_company_ids
+            else []
+        )
+    else:
+        jobs = []
+        companies = []
 
     return render_template(
         "dashboard.html",
