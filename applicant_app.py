@@ -175,12 +175,15 @@ def compute_match_score(job_requirements, candidate_text):
 
 @app.route("/apply/<int:job_id>", methods=["GET", "POST"])
 def apply_job(job_id):
-    if session.get("role") != "applicant":
-        flash("Please log in or sign up as an applicant before applying.", "warning")
-        return redirect(url_for("login"))
-
     job = Job.query.get_or_404(job_id)
     company = job.company
+
+    if session.get("role") != "applicant":
+        if company:
+            session["active_company_slug"] = company.slug
+        session["next_job_id"] = job.id
+        flash("Please log in or sign up as an applicant before applying.", "warning")
+        return redirect(url_for("login"))
 
     if request.method == "POST":
         full_name = request.form.get("full_name", "").strip()
