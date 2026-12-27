@@ -68,10 +68,18 @@ def login():
         password = request.form.get("password", "")
         user = User.query.filter_by(email=email, role="applicant").first()
         if user and check_password_hash(user.password_hash, password):
-            session.clear()
+            active_slug = session.get("active_company_slug")
+            next_job_id = session.pop("next_job_id", None)
+            session.pop("user_id", None)
+            session.pop("role", None)
+            session.pop("full_name", None)
             session["user_id"] = user.id
             session["role"] = "applicant"
             session["full_name"] = user.full_name
+            if active_slug:
+                session["active_company_slug"] = active_slug
+            if next_job_id:
+                return redirect(url_for("apply_job", job_id=next_job_id))
             return redirect(url_for("dashboard"))
         flash("Invalid applicant email or password.", "danger")
     return render_template("login.html")
@@ -89,6 +97,12 @@ def dashboard():
             .order_by(Application.created_at.desc())
             .all()
         )
+        if not applications and hasattr(Application, "email") and user.email:
+            applications = (
+                Application.query.filter(Application.email.ilike(user.email))
+                .order_by(Application.created_at.desc())
+                .all()
+            )
     else:
         applications = []
 
